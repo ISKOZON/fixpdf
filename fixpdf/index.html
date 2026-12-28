@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F4C4C" />
+  <meta name="description" content="Proofread PDFs comfortably on your phone, patch typos, fill and sign forms, organize pages, and save locally without uploading." />
+  <title>fixpdf — Local-First PDF Patch &amp; Markup</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="./config.js"></script>
+  <script src="./vendor/pdf-lib.min.js" defer></script>
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Hidden file inputs -->
+    <input id="file-input-main" type="file" accept="application/pdf,.pdf" hidden />
+    <input id="file-input-merge" type="file" accept="application/pdf,.pdf" multiple hidden />
+
+    <!-- ================= HOME / DROP SCREEN ================= -->
+    <section id="screen-home" class="screen screen-home active" aria-label="FixPDF Home">
+      <!-- Floating mobile-first pill header (inspired by reference layout) -->
+      <header class="floating-nav">
+        <a href="#top" class="nav-pill nav-logo-pill" aria-label="FixPDF Home">
+          <img src="./assets/logo-mark.svg" alt="" width="24" height="24" />
+          <span class="wordmark-sm">fixpdf</span>
+        </a>
+        <button id="btn-home-menu" class="nav-pill nav-menu-pill" type="button" aria-haspopup="dialog" aria-controls="modal-menu">
+          <span class="icon-slot" data-icon="menu"></span>
+          <span>Menu</span>
+        </button>
+        <button id="btn-nav-open" class="nav-pill nav-cta-pill" type="button">
+          Open PDF
+        </button>
+      </header>
+
+      <!-- Hero Zone -->
+      <main id="top" class="hero-section">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <div class="privacy-badge">
+            <span class="privacy-dot" aria-hidden="true"></span>
+            <span>Private by design · nothing is uploaded</span>
+          </div>
+
+          <h1 class="hero-title">
+            Proofread &amp; Patch
+            <span class="accent">PDFs cleanly</span>
+            on your phone
+          </h1>
+
+          <p class="hero-subtitle">
+            Read comfortably without pinching, fix typos in place, fill and sign forms, reorder or merge pages — all locally in your browser.
+          </p>
+
+          <div id="drop-zone" class="hero-actions" tabindex="0" role="region" aria-label="Drop PDF file here">
+            <button id="btn-pick-pdf" class="btn btn-primary btn-hero" type="button">
+              <span class="icon-slot" data-icon="upload"></span>
+              <span>Choose PDF</span>
+            </button>
+            <button id="btn-import-drive" class="btn btn-soft btn-hero-secondary" type="button">
+              <span class="icon-slot" data-icon="cloud"></span>
+              <span>Google Drive</span>
+            </button>
+            <p class="hero-meta">PDF · Runs locally · Free v1 · Works offline</p>
+            <p class="drop-hint">Or drag &amp; drop a PDF anywhere here</p>
+          </div>
+
+          <!-- Decorative tilted document illustration (matches reference energy in FixPDF palette) -->
+          <div class="hero-visual" aria-hidden="true">
+            <div class="mock-card mock-card-left">
+              <div class="mock-bar dark"></div>
+              <div class="mock-line w-80"></div>
+              <div class="mock-line w-60"></div>
+              <div class="mock-line w-70 patch-demo"></div>
+            </div>
+            <div class="mock-card mock-card-center">
+              <div class="mock-header-band">
+                <img src="./assets/logo-mark.svg" alt="" width="28" height="28" />
+                <span class="mock-pill-tag">Patched</span>
+              </div>
+              <div class="mock-line w-90"></div>
+              <div class="mock-line w-75"></div>
+              <div class="mock-highlight-row">
+                <span class="mock-badge-gold">Fixed typo</span>
+              </div>
+              <div class="mock-sign-line"></div>
+            </div>
+            <div class="mock-card mock-card-right">
+              <div class="mock-bar teal"></div>
+              <div class="mock-mini-grid">
+                <span>1</span><span>2</span><span>3</span><span class="gold">+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Recent Local Files (metadata only) -->
+      <section id="recent-section" class="content-section recent-section hidden" aria-labelledby="recent-heading">
+        <div class="section-inner">
+          <div class="section-row">
+            <h2 id="recent-heading" class="section-heading-sm">Recent local files</h2>
+            <button id="btn-clear-recent" class="text-link-btn" type="button">Clear list</button>
+          </div>
+          <p class="recent-note">Only filenames and page counts are remembered — your files are never stored or uploaded.</p>
+          <ul id="recent-list" class="recent-list"></ul>
+        </div>
+      </section>
+
+      <!-- Core Tools Cards (matching screenshot card rhythm) -->
+      <section id="tools" class="content-section tools-section">
+        <div class="section-inner">
+          <h2 class="section-title">Everything you need for your PDFs</h2>
+          <p class="section-subtitle">Three focused tools. Zero clutter. Nothing ever leaves your device.</p>
+
+          <div class="tools-grid">
+            <article class="tool-card">
+              <div class="tool-card-art">
+                <svg viewBox="0 0 220 110" fill="none" aria-hidden="true">
+                  <rect x="28" y="18" width="70" height="74" rx="10" fill="#FFFFFF" stroke="#B7DCD7" stroke-width="2"/>
+                  <rect x="40" y="34" width="46" height="7" rx="3.5" fill="#DCEEEB"/>
+                  <rect x="40" y="48" width="38" height="7" rx="3.5" fill="#F2DEC1" stroke="#C9A86A" stroke-width="1.5"/>
+                  <rect x="40" y="62" width="44" height="7" rx="3.5" fill="#DCEEEB"/>
+                  <path d="M104 55 H122 M116 48 L123 55 L116 62" stroke="#0F4C4C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="130" y="16" width="64" height="78" rx="10" fill="#FFFFFF" stroke="#7FBFB8" stroke-width="2"/>
+                  <rect x="130" y="16" width="64" height="20" rx="10" fill="#0F4C4C"/>
+                  <rect x="130" y="28" width="64" height="8" fill="#0F4C4C"/>
+                  <rect x="142" y="48" width="40" height="7" rx="3.5" fill="#178582"/>
+                  <rect x="142" y="62" width="34" height="7" rx="3.5" fill="#B7DCD7"/>
+                  <rect x="142" y="76" width="38" height="7" rx="3.5" fill="#DCEEEB"/>
+                </svg>
+              </div>
+              <div class="tool-card-body">
+                <h3>Read &amp; Smart Patch</h3>
+                <p>Switch to reflowed Reading View to spot typos comfortably, then tap to patch text cleanly in place.</p>
+                <button class="btn btn-primary btn-block" type="button" data-home-action="patch">Open PDF to Patch</button>
+              </div>
+            </article>
+
+            <article class="tool-card">
+              <div class="tool-card-art">
+                <svg viewBox="0 0 220 110" fill="none" aria-hidden="true">
+                  <rect x="42" y="14" width="136" height="82" rx="12" fill="#FFFFFF" stroke="#B7DCD7" stroke-width="2"/>
+                  <rect x="58" y="30" width="64" height="8" rx="4" fill="#DCEEEB"/>
+                  <rect x="58" y="46" width="104" height="14" rx="5" fill="#FAF6EF" stroke="#178582" stroke-width="2"/>
+                  <rect x="64" y="51" width="42" height="4" rx="2" fill="#0F4C4C"/>
+                  <path d="M62 79 C70 67, 78 86, 86 74 C92 66, 98 83, 108 75 C115 70, 122 79, 132 74" stroke="#0F4C4C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="154" cy="76" r="10" fill="#E39D25" opacity="0.24"/>
+                  <circle cx="154" cy="76" r="5" fill="#C9A86A"/>
+                </svg>
+              </div>
+              <div class="tool-card-body">
+                <h3>Forms, Markup &amp; Sign</h3>
+                <p>Fill interactive form fields, tap-to-type on flat forms, add highlights, sticky notes, and reuse saved signatures.</p>
+                <button class="btn btn-primary btn-block" type="button" data-home-action="sign">Fill &amp; Sign a PDF</button>
+              </div>
+            </article>
+
+            <article class="tool-card">
+              <div class="tool-card-art">
+                <svg viewBox="0 0 220 110" fill="none" aria-hidden="true">
+                  <rect x="28" y="24" width="46" height="62" rx="8" fill="#FFFFFF" stroke="#B7DCD7" stroke-width="2" transform="rotate(-6 28 24)"/>
+                  <rect x="86" y="18" width="48" height="68" rx="8" fill="#FFFFFF" stroke="#0F4C4C" stroke-width="2"/>
+                  <rect x="86" y="18" width="48" height="16" rx="8" fill="#178582"/>
+                  <rect x="86" y="26" width="48" height="8" fill="#178582"/>
+                  <rect x="96" y="44" width="28" height="5" rx="2.5" fill="#DCEEEB"/>
+                  <rect x="96" y="55" width="22" height="5" rx="2.5" fill="#DCEEEB"/>
+                  <rect x="148" y="26" width="46" height="62" rx="8" fill="#FAF6EF" stroke="#C9A86A" stroke-width="2" stroke-dasharray="5 4" transform="rotate(6 148 26)"/>
+                  <path d="M167 51 V65 M160 58 H174" stroke="#C9A86A" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="tool-card-body">
+                <h3>Quick Page Organizer</h3>
+                <p>Merge extra PDFs, drag or nudge pages into order, remove unwanted pages, and split out ranges before saving.</p>
+                <button class="btn btn-primary btn-block" type="button" data-home-action="organize">Organize Pages</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- How Patching Works Note + Brief FAQ -->
+      <section id="how-it-works" class="content-section info-section">
+        <div class="section-inner">
+          <div class="callout-card">
+            <div class="callout-icon" aria-hidden="true">
+              <span class="icon-slot" data-icon="info"></span>
+            </div>
+            <div>
+              <h3>How patching works</h3>
+              <p>
+                FixPDF replaces typos by sampling the page background behind the original word, masking it cleanly, and drawing your replacement text in place so surrounding lines never shift or break. For scanned PDFs, unusual embedded fonts, or special characters, FixPDF uses a crisp visual overlay and alerts you in the export summary.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-block">
+            <h2 class="section-heading-sm">Quick FAQ</h2>
+            <details class="faq-item">
+              <summary>Are my files uploaded to a server?</summary>
+              <p>No. Every PDF is read, edited, and saved entirely inside your browser on your device. Even the Google Drive picker only fetches the file straight into your browser memory.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Is FixPDF free?</summary>
+              <p>Yes — FixPDF v1 is completely free with no account, watermark, or subscription required.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can I fix typos on a phone without zooming?</summary>
+              <p>Yes. Switch to <strong>Read</strong> mode in the editor to view reflowed text sized for your phone screen. Tap any word or line to patch it and return cleanly to the page.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Does it work on scanned PDFs?</summary>
+              <p>You can view, highlight, type over, sign, and reorganize scanned PDFs. Because scanned pages are images rather than selectable text, use the <strong>Patch</strong> drag/mask box or <strong>Type</strong> tool to cover and replace text visually.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="home-footer">
+        <div class="footer-inner">
+          <div class="footer-brand">
+            <img src="./assets/logo-full.svg" alt="fixpdf" height="58" />
+            <p>Local-first PDF patch &amp; markup tool.</p>
+          </div>
+          <div class="footer-meta">
+            <p><strong>Created by ISKOZON</strong> · Free for v1</p>
+            <p><a href="mailto:iskozoncreativestudio@gmail.com">iskozoncreativestudio@gmail.com</a></p>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ================= EDITOR WORKSPACE ================= -->
+    <section id="screen-editor" class="screen screen-editor" aria-label="PDF Editor Workspace">
+      <!-- Top Bar -->
+      <header class="editor-topbar">
+        <div class="topbar-left">
+          <button id="btn-editor-home" class="icon-btn" type="button" aria-label="Back to home" title="Home">
+            <span class="icon-slot" data-icon="back"></span>
+          </button>
+          <div class="doc-title-wrap">
+            <span id="editor-filename" class="editor-filename">document.pdf</span>
+            <span id="editor-edit-badge" class="edit-badge hidden">0 edits</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-undo" class="icon-btn" type="button" aria-label="Undo" title="Undo" disabled>
+            <span class="icon-slot" data-icon="undo"></span>
+          </button>
+          <button id="btn-redo" class="icon-btn" type="button" aria-label="Redo" title="Redo" disabled>
+            <span class="icon-slot" data-icon="redo"></span>
+          </button>
+          <button id="btn-export-open" class="btn btn-primary btn-sm" type="button">
+            <span>Export</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Secondary Compact View & Zoom Bar -->
+      <div class="editor-subbar">
+        <div class="view-toggle" role="tablist" aria-label="View mode">
+          <button id="btn-view-page" class="toggle-btn active" type="button" role="tab" aria-selected="true">
+            <span class="icon-slot" data-icon="file"></span>
+            <span>Page</span>
+          </button>
+          <button id="btn-view-read" class="toggle-btn" type="button" role="tab" aria-selected="false">
+            <span class="icon-slot" data-icon="reader"></span>
+            <span>Read</span>
+          </button>
+        </div>
+
+        <!-- Page View Zoom Controls -->
+        <div id="zoom-controls" class="subbar-controls">
+          <button id="btn-zoom-out" class="mini-btn" type="button" aria-label="Zoom out">−</button>
+          <button id="btn-zoom-fit" class="zoom-label" type="button" title="Fit width">100%</button>
+          <button id="btn-zoom-in" class="mini-btn" type="button" aria-label="Zoom in">+</button>
+        </div>
+
+        <!-- Reading View Font Size Controls -->
+        <div id="read-controls" class="subbar-controls hidden">
+          <button id="btn-font-dec" class="mini-btn" type="button" aria-label="Decrease text size">A−</button>
+          <span id="read-font-label" class="zoom-label">16px</span>
+          <button id="btn-font-inc" class="mini-btn" type="button" aria-label="Increase text size">A+</button>
+        </div>
+      </div>
+
+      <!-- Contextual Tool Hint Pill -->
+      <div id="tool-hint-bar" class="tool-hint-bar" role="status" aria-live="polite">
+        <span id="tool-hint-text">Tap any word on the page to patch a typo, or switch to Read mode.</span>
+      </div>
+
+      <!-- Main Stage -->
+      <main id="editor-stage" class="editor-stage">
+        <!-- Page View -->
+        <div id="page-view-container" class="page-view-container">
+          <div id="page-card" class="page-card">
+            <canvas id="pdf-canvas" class="pdf-canvas"></canvas>
+            <div id="text-hit-layer" class="overlay-layer text-hit-layer"></div>
+            <div id="form-layer" class="overlay-layer form-layer"></div>
+            <div id="annotation-layer" class="overlay-layer annotation-layer"></div>
+            <div id="drag-preview" class="drag-preview hidden"></div>
+          </div>
+          <div id="page-loading" class="page-loading hidden">
+            <div class="spinner"></div>
+            <span>Rendering page…</span>
+          </div>
+        </div>
+
+        <!-- Reflowed Reading View -->
+        <div id="read-view-container" class="read-view-container hidden" aria-label="Reflowed Reading View">
+          <div class="read-card">
+            <div class="read-card-head">
+              <span id="read-page-pill" class="read-page-pill">Page 1 of 1</span>
+              <button id="btn-read-jump-page" class="text-link-btn" type="button">View on page</button>
+            </div>
+            <p class="read-helper">Tap any word or line below to fix a typo right in place.</p>
+            <div id="read-content" class="read-content"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Compact Page Strip -->
+      <div class="page-strip">
+        <div class="page-strip-nav">
+          <button id="btn-prev-page" class="strip-btn" type="button" aria-label="Previous page">
+            <span class="icon-slot" data-icon="chevronLeft"></span>
+          </button>
+          <span id="page-counter" class="page-counter">1 / 1</span>
+          <button id="btn-next-page" class="strip-btn" type="button" aria-label="Next page">
+            <span class="icon-slot" data-icon="chevronRight"></span>
+          </button>
+        </div>
+        <div id="page-strip-dots" class="page-strip-dots" aria-label="Quick page selector"></div>
+        <button id="btn-open-organizer-strip" class="strip-org-btn" type="button">
+          <span class="icon-slot" data-icon="layers"></span>
+          <span>Pages</span>
+        </button>
+      </div>
+
+      <!-- Bottom Tool Drawer -->
+      <nav class="tool-dock" aria-label="Editing tools">
+        <button class="tool-tab active" type="button" data-tool="patch" aria-pressed="true">
+          <span class="icon-slot" data-icon="patch"></span>
+          <span>Patch</span>
+        </button>
+        <button class="tool-tab" type="button" data-tool="text" aria-pressed="false">
+          <span class="icon-slot" data-icon="type"></span>
+          <span>Type/Form</span>
+        </button>
+        <button class="tool-tab" type="button" data-tool="markup" aria-pressed="false">
+          <span class="icon-slot" data-icon="highlight"></span>
+          <span>Mark/Note</span>
+        </button>
+        <button class="tool-tab" type="button" data-tool="sign" aria-pressed="false">
+          <span class="icon-slot" data-icon="sign"></span>
+          <span>Sign</span>
+        </button>
+        <button id="btn-tool-organize" class="tool-tab" type="button">
+          <span class="icon-slot" data-icon="grid"></span>
+          <span>Organize</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ================= CONTEXT SUB-BAR FOR MARK/NOTE ================= -->
+    <div id="markup-popover" class="floating-subbar hidden" role="group" aria-label="Markup mode">
+      <button class="chip active" type="button" data-markup="highlight">Highlight</button>
+      <button class="chip" type="button" data-markup="note">Sticky Note</button>
+      <span class="chip-divider"></span>
+      <button class="color-swatch active" type="button" data-color="#F7DF8B" aria-label="Warm yellow highlight" style="background:#F7DF8B"></button>
+      <button class="color-swatch" type="button" data-color="#B8E8E2" aria-label="Soft aqua highlight" style="background:#B8E8E2"></button>
+    </div>
+
+    <!-- ================= MODALS & DRAWERS ================= -->
+
+    <!-- Patch / Inline Fix Modal (bottom sheet on mobile) -->
+    <div id="modal-patch" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="patch-modal-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-head">
+          <h2 id="patch-modal-title">Patch text</h2>
+          <button class="icon-btn" type="button" data-close-modal="modal-patch" aria-label="Close">
+            <span class="icon-slot" data-icon="close"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="patch-original-wrap" class="field-group">
+            <label class="field-label">Original text</label>
+            <div id="patch-original-text" class="original-preview"></div>
+          </div>
+          <div class="field-group">
+            <label for="patch-input" class="field-label">Replacement text</label>
+            <input id="patch-input" class="text-input" type="text" placeholder="Type corrected text" autocomplete="off" />
+          </div>
+          <div class="form-row-2">
+            <div class="field-group">
+              <label for="patch-font-size" class="field-label">Size (pt)</label>
+              <input id="patch-font-size" class="text-input" type="number" min="6" max="48" step="0.5" value="12" />
+            </div>
+            <div class="field-group">
+              <label for="patch-bg-color" class="field-label">Mask color</label>
+              <div class="color-input-wrap">
+                <input id="patch-bg-color" type="color" value="#ffffff" />
+                <span id="patch-bg-hex">#FFFFFF</span>
+              </div>
+            </div>
+          </div>
+          <div id="patch-font-notice" class="mini-notice hidden">
+            <span class="icon-slot" data-icon="info"></span>
+            <span id="patch-font-notice-text">This text uses an embedded font; export will use the closest standard font or crisp overlay.</span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-patch-delete" class="btn btn-danger hidden" type="button">Remove</button>
+          <button class="btn btn-soft" type="button" data-close-modal="modal-patch">Cancel</button>
+          <button id="btn-patch-apply" class="btn btn-primary" type="button">Apply patch</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tap-to-Type Text Modal -->
+    <div id="modal-text" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="text-modal-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-head">
+          <h2 id="text-modal-title">Add text</h2>
+          <button class="icon-btn" type="button" data-close-modal="modal-text" aria-label="Close">
+            <span class="icon-slot" data-icon="close"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="field-group">
+            <label for="text-box-input" class="field-label">Text</label>
+            <textarea id="text-box-input" class="text-input textarea" rows="2" placeholder="Fill a line, name, date, or answer…"></textarea>
+          </div>
+          <div class="form-row-2">
+            <div class="field-group">
+              <label for="text-box-size" class="field-label">Size (pt)</label>
+              <input id="text-box-size" class="text-input" type="number" min="7" max="48" step="0.5" value="12" />
+            </div>
+            <div class="field-group">
+              <label for="text-box-color" class="field-label">Text color</label>
+              <div class="color-input-wrap">
+                <input id="text-box-color" type="color" value="#22312F" />
+                <span id="text-box-color-hex">#22312F</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-text-delete" class="btn btn-danger hidden" type="button">Delete</button>
+          <button class="btn btn-soft" type="button" data-close-modal="modal-text">Cancel</button>
+          <button id="btn-text-apply" class="btn btn-primary" type="button">Place text</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Note Modal -->
+    <div id="modal-note" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-head">
+          <h2 id="note-modal-title">Sticky note</h2>
+          <button class="icon-btn" type="button" data-close-modal="modal-note" aria-label="Close">
+            <span class="icon-slot" data-icon="close"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="field-group">
+            <label for="note-input" class="field-label">Note comment</label>
+            <textarea id="note-input" class="text-input textarea" rows="3" placeholder="Add a reminder or proofreading comment…"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-note-delete" class="btn btn-danger hidden" type="button">Delete</button>
+          <button class="btn btn-soft" type="button" data-close-modal="modal-note">Cancel</button>
+          <button id="btn-note-apply" class="btn btn-primary" type="button">Save note</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Signature Modal -->
+    <div id="modal-sign" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sign-modal-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-head">
+          <h2 id="sign-modal-title">Add signature</h2>
+          <button class="icon-btn" type="button" data-close-modal="modal-sign" aria-label="Close">
+            <span class="icon-slot" data-icon="close"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="sig-tabs">
+            <button id="sig-tab-draw" class="chip active" type="button">Draw</button>
+            <button id="sig-tab-type" class="chip" type="button">Type</button>
+            <button id="sig-tab-saved" class="chip" type="button">Saved</button>
+          </div>
+
+          <div id="sig-panel-draw" class="sig-panel">
+            <div class="sig-pad-wrap">
+              <canvas id="sig-canvas" width="520" height="200"></canvas>
+              <span class="sig-pad-guide">Sign above the line</span>
+            </div>
+            <div class="sig-pad-actions">
+              <div class="ink-colors">
+                <button class="color-swatch active" type="button" data-ink="#0F4C4C" style="background:#0F4C4C" aria-label="Deep teal ink"></button>
+                <button class="color-swatch" type="button" data-ink="#1A2238" style="background:#1A2238" aria-label="Navy ink"></button>
+                <button class="color-swatch" type="button" data-ink="#111111" style="background:#111111" aria-label="Black ink"></button>
+              </div>
+              <button id="btn-sig-clear" class="text-link-btn" type="button">Clear pad</button>
+            </div>
+          </div>
+
+          <div id="sig-panel-type" class="sig-panel hidden">
+            <div class="field-group">
+              <label for="sig-type-input" class="field-label">Your full name</label>
+              <input id="sig-type-input" class="text-input" type="text" placeholder="e.g. Ada Okafor" />
+            </div>
+            <div id="sig-type-preview" class="sig-type-preview">Your Signature</div>
+          </div>
+
+          <div id="sig-panel-saved" class="sig-panel hidden">
+            <p class="field-hint">Saved on this device only (localStorage).</p>
+            <div id="saved-sigs-list" class="saved-sigs-list"></div>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="sig-save-checkbox" type="checkbox" checked />
+            <span>Save signature on this device for later</span>
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-soft" type="button" data-close-modal="modal-sign">Cancel</button>
+          <button id="btn-sig-use" class="btn btn-primary" type="button">Place signature</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Organizer Drawer / Modal -->
+    <div id="modal-organizer" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="org-modal-title">
+      <div class="modal-sheet modal-sheet-tall">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-head">
+          <div>
+            <h2 id="org-modal-title">Organize pages</h2>
+            <p id="org-subtitle" class="modal-subtitle">Drag or use arrows to reorder. Delete or split pages anytime.</p>
+          </div>
+          <button class="icon-btn" type="button" data-close-modal="modal-organizer" aria-label="Close">
+            <span class="icon-slot" data-icon="close"></span>
+          </button>
+        </div>
+
+        <div class="org-toolbar">
+          <button id="btn-org-merge" class="btn btn-primary btn-sm" type="button">
+            <span class="icon-slot" data-icon="plus"></span>
+            <span>Add PDF to merge</span>
+          </button>
+          <span id="org-split-pill" class="split-summary-pill hidden">0 split</span>
+        </div>
+
+        <div id="org-grid" class="org-grid"></div>
+
+        <div class="modal-foot">
+          <button class="btn btn-soft" type="button" data-close-modal="modal-organizer">Done</button>
+          <button id="btn-org-export" class="btn btn-primary" type="button">Export PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export / Save Confirmation Modal -->
+    <div id="modal-export" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-head">
+          <h2 id="export-modal-title">Export updated PDF</h2>
+          <button class="icon-btn" type="button" data-close-modal="modal-export" aria-label="Close">
+            <span class="icon-slot" data-icon="close"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="export-summary-box" class="export-summary-box"></div>
+          <div id="export-warning-box" class="export-warning-box hidden"></div>
+          <div id="export-progress" class="export-progress hidden">
+            <div class="spinner"></div>
+            <span>Building your PDF locally…</span>
+          </div>
+          <div id="export-done-actions" class="export-done-actions hidden">
+            <a id="link-download-main" class="btn btn-primary btn-block" download="fixed.pdf">
+              <span class="icon-slot" data-icon="download"></span>
+              <span id="label-download-main">Download PDF</span>
+            </a>
+            <a id="link-download-split" class="btn btn-gold btn-block hidden" download="split.pdf">
+              <span class="icon-slot" data-icon="scissors"></span>
+              <span id="label-download-split">Download Split Range</span>
+            </a>
+            <button id="btn-edit-another" class="btn btn-soft btn-block" type="button">Edit another file</button>
+          </div>
+        </div>
+        <div id="export-footer-initial" class="modal-foot">
+          <button class="btn btn-soft" type="button" data-close-modal="modal-export">Keep editing</button>
+          <button id="btn-run-export" class="btn btn-primary" type="button">Save PDF locally</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Home Menu / About / Help Modal -->
+    <div id="modal-menu" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="menu-modal-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-head">
+          <h2 id="menu-modal-title">About FixPDF</h2>
+          <button class="icon-btn" type="button" data-close-modal="modal-menu" aria-label="Close">
+            <span class="icon-slot" data-icon="close"></span>
+          </button>
+        </div>
+        <div class="modal-body menu-body">
+          <div class="menu-brand-row">
+            <img src="./assets/logo-mark.svg" alt="" width="40" height="40" />
+            <div>
+              <strong>fixpdf v1</strong>
+              <p>Free local-first PDF patch &amp; markup tool.</p>
+            </div>
+          </div>
+          <nav class="menu-links">
+            <a href="#tools" data-close-modal="modal-menu">Core tools</a>
+            <a href="#how-it-works" data-close-modal="modal-menu">How patching works &amp; FAQ</a>
+            <button type="button" id="btn-menu-open-pdf">Open a local PDF</button>
+            <button type="button" id="btn-menu-drive">Import from Google Drive</button>
+          </nav>
+          <div class="menu-credits">
+            <p><strong>Created by ISKOZON</strong></p>
+            <p>Support: <a href="mailto:iskozoncreativestudio@gmail.com">iskozoncreativestudio@gmail.com</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Google Drive Unconfigured Notice Modal -->
+    <div id="modal-drive" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drive-modal-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-head">
+          <h2 id="drive-modal-title">Google Drive Import</h2>
+          <button class="icon-btn" type="button" data-close-modal="modal-drive" aria-label="Close">
+            <span class="icon-slot" data-icon="close"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="drive-desc">
+            The in-app Google Drive Picker isn't configured with API keys yet. You can still pick files straight from Google Drive using your phone or computer's normal file picker — just tap <strong>Choose PDF</strong> below and select <em>Drive</em> in the file menu.
+          </p>
+          <div class="mini-notice">
+            <span class="icon-slot" data-icon="info"></span>
+            <span>Developers: add your OAuth Client ID, API Key, and App ID to <code>config.js</code> (see <code>config.example.js</code>) to enable the one-tap Picker.</span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-soft" type="button" data-close-modal="modal-drive">Close</button>
+          <button id="btn-drive-fallback-local" class="btn btn-primary" type="button">Choose PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

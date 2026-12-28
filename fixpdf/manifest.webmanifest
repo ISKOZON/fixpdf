@@ -1,0 +1,20 @@
+{
+  "name": "FixPDF — Local-First PDF Patch & Markup",
+  "short_name": "fixpdf",
+  "description": "Proofread PDFs on your phone, patch typos, fill and sign forms, organize pages, and save locally without uploading.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF6EF",
+  "theme_color": "#0F4C4C",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
